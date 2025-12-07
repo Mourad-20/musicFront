@@ -16,6 +16,9 @@ export interface PlayerState {
   currentIndex: number;
   isLoading: boolean;
 }
+export interface HistorieState {
+  tracklist: Track[];
+}
 export interface TrackInfo {
   img: string;
   duration: string;

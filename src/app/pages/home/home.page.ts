@@ -40,7 +40,7 @@ export class HomePage implements OnInit {
   playlists: playlistObj[] = [];
   queueLists: playlistObj[] = [];
   constructor(
-    private musicService: MusicService,
+    public musicService: MusicService,
     private trackService: TrackService,
     private playlistService: PlaylistService
   ) {}
@@ -72,7 +72,7 @@ export class HomePage implements OnInit {
     // this.recommendedTracks = this.musicService.getTracks().slice(0, 5);
   }
   loadData() {
-    this.recentTracks = this.trackService.getRecentTracks();
+    this.recentTracks = this.musicService.listHistorySync(6);
     //this.playlists = this.playlistService.playlists;
     this.playlists = Array(5).fill(this.playlistService.playlists).flat();
     this.queueLists = this.playlistService.queuelistVMs;

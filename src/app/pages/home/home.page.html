@@ -12,7 +12,10 @@
         <span>Recently Played</span>
       </span>
       <div class="scrollable-horizontal">
-        <app-track-item *ngFor="let track of recentTracks" [track]="track">
+        <app-track-item
+          *ngFor="let track of musicService.listHistorySync(6)"
+          [track]="track"
+        >
         </app-track-item>
       </div>
     </section>

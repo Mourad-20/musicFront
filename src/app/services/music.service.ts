@@ -1,6 +1,6 @@
 import { Injectable, signal } from "@angular/core";
 import { BehaviorSubject, Observable } from "rxjs";
-import { firstValueFrom } from "rxjs";
+import { take, map, firstValueFrom } from "rxjs";
 import {
   HttpClient,
   HttpErrorResponse,
@@ -13,8 +13,9 @@ import {
   Track,
   playlistObj,
   TrackInfo,
+  HistorieState,
 } from "../interfaces/app.interfaces";
-
+import { TrackService } from "./track.service";
 @Injectable({
   providedIn: "root",
 })
@@ -36,10 +37,14 @@ export class MusicService {
     currentIndex: -1,
     isLoading: false,
   });
-
+  private historiqueTraks = new BehaviorSubject<HistorieState>({
+    tracklist: [],
+  });
   public playerState$: Observable<PlayerState> =
     this.playerState.asObservable();
-  constructor(private http: HttpClient) {
+  public historiqueTraks$: Observable<HistorieState> =
+    this.historiqueTraks.asObservable();
+  constructor(private http: HttpClient, private trackService: TrackService) {
     this.audio = new Audio();
     this.setupAudioListeners();
   }
@@ -67,18 +72,51 @@ export class MusicService {
   private updateState(partial: Partial<PlayerState>) {
     this.playerState.next({ ...this.playerState.value, ...partial });
   }
+  public updateHistoriState(partial: Partial<HistorieState>) {
+    this.historiqueTraks.next({ ...this.historiqueTraks.value, ...partial });
+  }
+
   setPlaylistSugg(listMorceu: Track[]) {
     this.updateState({ playlistSugg: listMorceu });
   }
+
   setPlaylistQeue(listMorceu: Track[]) {
     this.updateState({ playlist: listMorceu });
+  }
+  sethistorique(listMorceu: Track[]) {
+    this.updateHistoriState({ tracklist: listMorceu });
+  }
+  appendToHistoryList(newTracks: Track[]) {
+    const currentState = this.historiqueTraks.getValue();
+
+    this.historiqueTraks.next({
+      ...currentState,
+      tracklist: [...currentState.tracklist, ...newTracks],
+    });
+  }
+  addToHistory(track: Track): void {
+    const currentState = this.historiqueTraks.getValue();
+    const updatedList = [
+      track,
+      ...currentState.tracklist.filter((t) => t.url !== track.url),
+    ];
+
+    this.historiqueTraks.next({
+      ...currentState,
+      tracklist: updatedList,
+    });
+  }
+  listHistorySync(limit?: number): Track[] {
+    debugger;
+    const list = this.historiqueTraks.getValue().tracklist;
+    return limit ? list.slice(0, limit) : list;
   }
   next() {
     const { playlist, playlistSugg } = this.playerState.value;
     var next = this.getnext(
       playlist !== null && playlist.length > 0 ? playlist : playlistSugg
     );
-    this.loadTrack(next);
+    this.playTrack(next);
   }
   getnext(list: Track[]) {
     const { currentTrack } = this.playerState.value;
@@ -95,11 +133,7 @@ export class MusicService {
     this.audio.currentTime = time;
   }
   previous() {
-    const { playlist, currentIndex } = this.playerState.value;
-    if (currentIndex > 0) {
-      const prevIndex = currentIndex - 1;
-      this.loadTrack(playlist[prevIndex]);
-    }
+    this.playTrack(this.listHistorySync(2)[1]);
   }
   extractdurationString(info: string | any): string {
     if ((info ?? "") === "") {
@@ -119,18 +153,13 @@ export class MusicService {
   async loadTrack(track: Track) {
     var sugg = await this.getSugg(track);
     this.updateState({
-      isLoading: true,
-      currentTrack: track,
       playlistSugg: sugg,
-      duration: 0,
-      currentTime: 0,
     });
 
     const videoId = this.extractVideoId(track.url);
     const apiUrl = `${environment.serverBase}/GetMorceau?input=${videoId}&fromsource=false`;
 
     try {
-      debugger;
       const response: string =
         (await this.http.get(apiUrl, { responseType: "text" }).toPromise()) ??
         "";
@@ -138,6 +167,7 @@ export class MusicService {
       this.audio.src = data.Url || "";
       this.updateState({ isLoading: false });
       this.play();
+      this.addToHistory(track);
     } catch (error) {
       console.error("Error loading track:", error);
       this.updateState({ isLoading: false });
@@ -214,6 +244,12 @@ export class MusicService {
     );
   }
   async playTrack(track: Track): Promise<void> {
+    this.updateState({
+      isLoading: true,
+      currentTrack: track,
+      duration: 0,
+      currentTime: 0,
+    });
     this.currentTrack.set(track);
     this.isPlaying.set(true);
 
@@ -301,10 +337,6 @@ export class MusicService {
   }
   gethistory(pageNumber: number, pageSize: number) {
     return this.SearchMorceaux("", 0, pageNumber, pageSize);
-    //let options = {	headers: this.headers,withCredentials: true	};
-    //let data = {};
-    //return this.http.get(  environment.serverBase+  'api/morceau/GetlistAudio', data);
-    //return this.http.get(  environment.serverBase +'/GetHistory?pageNumber='+pageNumber+'&pageSize='+pageSize, data);
   }
   SearchMorceaux(
     input: string,

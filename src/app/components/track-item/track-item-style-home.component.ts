@@ -22,13 +22,27 @@ import { PlaylistService } from "../../services/playlist.service";
     >
       <div class="cover-wrapper">
         <img [src]="getimgUrl(track.info)" [alt]="track.title" class="cover" />
-        <div class="play-overlay" *ngIf="!isCurrentTrack() || !isPlaying()">
-          <app-icon-play [size]="20"></app-icon-play>
-        </div>
-        <div class="playing-indicator" *ngIf="isCurrentTrack() && isPlaying()">
-          <div class="bar"></div>
-          <div class="bar"></div>
-          <div class="bar"></div>
+        <div *ngIf="musicService.playerState$ | async as playerState">
+          <div
+            class="play-overlay"
+            *ngIf="!isCurrentTrack() || !playerState?.isPlaying"
+          >
+            <app-icon-play [size]="20"></app-icon-play>
+          </div>
+          <div
+            class="loading-overlay"
+            *ngIf="isCurrentTrack() && playerState?.isLoading"
+          >
+            <div class="spinner"></div>
+          </div>
+          <div
+            class="playing-indicator"
+            *ngIf="isCurrentTrack() && !playerState?.isLoading"
+          >
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+          </div>
         </div>
       </div>
       <div class="name text-ellipsis-2">{{ track.title }}</div>
@@ -71,13 +85,43 @@ import { PlaylistService } from "../../services/playlist.service";
         margin-bottom: 4px;
         line-height: 1.3;
       }
-
+      .loading-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .spinner {
+        width: 48px;
+        height: 48px;
+        border: 4px solid rgba(255, 255, 255, 0.2);
+        border-top-color: #1db954;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
       .description {
         font-size: 12px;
         color: var(--spotify-text-secondary);
         line-height: 1.4;
       }
-
+      .loading-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .spinner {
+        width: 48px;
+        height: 48px;
+        border: 4px solid rgba(255, 255, 255, 0.2);
+        border-top-color: #1db954;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
       .play-overlay {
         position: absolute;
         top: 0;
@@ -152,7 +196,7 @@ export class TrackItemHomeComponent {
   isFavorite = computed(() => this.musicService.isFavorite(""));
 
   constructor(
-    private musicService: MusicService,
+    public musicService: MusicService,
     private playlistService: PlaylistService,
     private trackService: TrackService
   ) {}

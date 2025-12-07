@@ -32,14 +32,13 @@ export class LibraryPage implements OnInit {
   pageHNumber: number = 1;
   pageSize = 20;
   constructor(
-    private musicService: MusicService,
+    public musicService: MusicService,
     private trackService: TrackService,
     private playlistService: PlaylistService
   ) {}
 
   ngOnInit() {
-    debugger;
-    this.historiqueTraks = this.trackService.Historieplaylist;
+    //this.historiqueTraks = this.musicService.historiqueTraks$?.tracklist;
     this.playlists = this.playlistService.playlists;
   }
 
@@ -47,6 +46,7 @@ export class LibraryPage implements OnInit {
     this.selectedFilter = filter;
   }
   nextPage(event: any) {
+    debugger;
     this.pageHNumber = this.pageHNumber + 1;
     /* if (this.inputsearch.trim().length >= 3) {
       this.cloudService
@@ -67,11 +67,7 @@ export class LibraryPage implements OnInit {
     this.musicService
       .gethistory(this.pageHNumber, this.pageSize)
       .subscribe((res: any) => {
-        this.historiqueTraks = [...this.historiqueTraks, ...res["morceauVMs"]];
-        //this.filtre("", this.listTrack);
-        /*  for(let a of this.g.articlesOrg){
-								  a.PathImage = this.g.baseUrl + '/api/Article/showImageArticle?identifiant=' + a.Identifiant;
-                } */
+        this.musicService.appendToHistoryList(res["morceauVMs"]);
         if (res["morceauVMs"].length === 0) {
           event.target.disabled = true;
         }
