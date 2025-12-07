@@ -1,0 +1,43 @@
+<div class="track-item" [class.active]="isCurrentTrack()" (click)="playTrack()">
+  <div class="left">
+    <div class="cover-wrapper">
+      <img [src]="getimgUrl(track.info)" [alt]="track.title" class="cover" />
+      <div *ngIf="musicService.playerState$ | async as playerState">
+        <div
+          class="loading-overlay"
+          *ngIf="isCurrentTrack() && playerState?.isLoading"
+        >
+          <div class="spinner"></div>
+        </div>
+
+        <div
+          class="play-overlay"
+          *ngIf="!isCurrentTrack() || !playerState?.isPlaying"
+        >
+          <app-icon-play [size]="20"></app-icon-play>
+        </div>
+
+        <div
+          class="playing-indicator"
+          *ngIf="isCurrentTrack() && !playerState?.isLoading"
+        >
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+        </div>
+      </div>
+    </div>
+    <div class="info">
+      <div class="title text-ellipsis" [class.active-text]="isCurrentTrack()">
+        {{ track.title }}
+      </div>
+    </div>
+  </div>
+
+  <div class="right">
+    <button class="heart-btn" (click)="toggleFavorite($event)">
+      <app-icon-heart [size]="18" [filled]="isFavorite()"></app-icon-heart>
+    </button>
+    <span class="duration">{{ formatDuration(track.info) }}</span>
+  </div>
+</div>

@@ -34,6 +34,14 @@ import { take, map } from "rxjs";
           [alt]="currentTrack()!.title"
           class="cover"
         />
+        <div *ngIf="musicService.playerState$ | async as playerState">
+          <div
+            class="loading-overlay"
+            *ngIf="currentTrack() && playerState?.isLoading"
+          >
+            <div class="spinner"></div>
+          </div>
+        </div>
         <div class="info">
           <div class="title text-ellipsis">{{ currentTrack()!.title }}</div>
         </div>
@@ -78,6 +86,22 @@ import { take, map } from "rxjs";
         &:active {
           opacity: 0.9;
         }
+      }
+      .loading-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .spinner {
+        width: 48px;
+        height: 48px;
+        border: 4px solid rgba(255, 255, 255, 0.2);
+        border-top-color: #1db954;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
       }
       .mini-player.tabs {
         bottom: 56px !important;
@@ -200,7 +224,7 @@ export class MiniPlayerComponent {
   });
 
   constructor(
-    private musicService: MusicService,
+    public musicService: MusicService,
     private router: Router,
     private trackService: TrackService
   ) {}

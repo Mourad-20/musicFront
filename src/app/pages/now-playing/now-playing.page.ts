@@ -120,12 +120,12 @@ export class NowPlayingPage implements OnInit, OnDestroy {
   }
 
   next(): void {
-    this.musicService.nextTrack();
+    this.musicService.next();
     this.musicService.currentTime.set(0);
   }
 
   previous(): void {
-    this.musicService.previousTrack();
+    this.musicService.previous();
     this.musicService.currentTime.set(0);
   }
 

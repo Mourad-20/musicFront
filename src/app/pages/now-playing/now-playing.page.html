@@ -23,6 +23,9 @@
           [alt]="playerState?.currentTrack!.title"
           class="cover"
         />
+        <div class="loading-overlay" *ngIf="playerState?.isLoading">
+          <div class="spinner"></div>
+        </div>
       </div>
     </div>
 
@@ -108,8 +111,9 @@
                 [src]="getimgUrl(track.info)"
                 alt="Track"
                 class="playlist-thumb"
+                (click)="playTrack(track)"
               />
-              <div class="playlist-info">
+              <div class="playlist-info" (click)="playTrack(track)">
                 <p class="playlist-track-title">{{ track.title }}</p>
                 <p class="playlist-track-artist">
                   {{ musicService.extractdurationString(track.info) }}
@@ -137,8 +141,9 @@
                 [src]="getimgUrl(track.info)"
                 alt="Track"
                 class="playlist-thumb"
+                (click)="playTrack(track,true)"
               />
-              <div class="playlist-info">
+              <div class="playlist-info" (click)="playTrack(track,true)">
                 <p class="playlist-track-title">{{ track.title }}</p>
                 <p class="playlist-track-artist">
                   {{ musicService.extractdurationString(track.info) }}

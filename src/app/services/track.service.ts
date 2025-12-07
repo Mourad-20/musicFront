@@ -23,16 +23,9 @@ export class TrackService {
     this.Historieplaylist = tracks;
   }
 
-  getRecentTracks(limit: number = 6): Track[] {
+  /*getRecentTracks(limit: number = 6): Track[] {
     return this.Historieplaylist.slice(0, limit);
-  }
-
-  addToHistory(track: Track): void {
-    const exists = this.Historieplaylist.find((t) => t.id === track.id);
-    if (!exists) {
-      this.Historieplaylist.unshift(track);
-    }
-  }
+  }*/
 
   toggleFavorite(trackId: number): void {
     const track = this.Historieplaylist.find((t) => t.id === trackId);

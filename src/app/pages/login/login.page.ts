@@ -22,6 +22,7 @@ import {
 import { TokenService } from "../../services/token.service";
 import { SettingService } from "../../services/setting.service";
 import { TrackService } from "../../services/track.service";
+import { MusicService } from "../../services/music.service";
 import { PlaylistService } from "../../services/playlist.service";
 import { _auth } from "../../interfaces/app.interfaces";
 import { environment } from "../../../environments/environment";
@@ -58,6 +59,7 @@ export class LoginPage {
     private tokenService: TokenService,
     private settingService: SettingService,
     private trackService: TrackService,
+    private musicService: MusicService,
     private playlistService: PlaylistService,
     private loadingController: LoadingController,
     private alertController: AlertController
@@ -108,8 +110,10 @@ export class LoginPage {
 
         this.settingService.saveSetting(response.settingVM);
 
-        this.trackService.HistorieVMplaylist = response.morceauVMs || [];
-        this.trackService.Historieplaylist = response.morceauVMs || [];
+        this.musicService.updateHistoriState({
+          tracklist: response.morceauVMs || [],
+        });
+        //this.trackService.Historieplaylist = response.morceauVMs || [];
 
         this.playlistService.playlists = response.playlistVMs || [];
         this.playlistService.queuelistVMs = response.queuelistVMs || [];

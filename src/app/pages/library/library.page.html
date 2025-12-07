@@ -50,8 +50,13 @@
       </div>
 
       <div *ngSwitchCase="'history'" class="library-grid history-grid">
-        <app-track-item *ngFor="let track of historiqueTraks" [track]="track">
-        </app-track-item>
+        <div *ngIf="musicService.historiqueTraks$ | async as historiqueTraks">
+          <app-track-item
+            *ngFor="let track of historiqueTraks?.tracklist"
+            [track]="track"
+          >
+          </app-track-item>
+        </div>
       </div>
 
       <div *ngSwitchDefault>
@@ -61,13 +66,17 @@
 
     <div class="spacer"></div>
   </div>
-  <ion-infinite-scroll
-    (ionInfinite)="nextPage($event)"
-    *ngIf="this.historiqueTraks.length >= 6"
+  <ng-container
+    *ngIf="musicService.historiqueTraks$ | async as historiqueTraks"
   >
-    <ion-infinite-scroll-content class="infinite-scroll-white">
-      <ion-spinner name="bubbles" class="my-spinner"></ion-spinner>
-      <p class="custom-loading-text">Loading more data...</p>
-    </ion-infinite-scroll-content>
-  </ion-infinite-scroll>
+    <ion-infinite-scroll
+      *ngIf="historiqueTraks.tracklist.length > 6"
+      (ionInfinite)="nextPage($event)"
+    >
+      <ion-infinite-scroll-content class="infinite-scroll-white">
+        <ion-spinner name="bubbles" class="my-spinner"></ion-spinner>
+        <p class="custom-loading-text">Loading more data...</p>
+      </ion-infinite-scroll-content>
+    </ion-infinite-scroll>
+  </ng-container>
 </ion-content>
