@@ -4,17 +4,22 @@ import { IonicModule } from "@ionic/angular";
 import { MusicService } from "../../services/music.service";
 import { PlaylistService } from "../../services/playlist.service";
 import { TrackService } from "../../services/track.service";
+import { PlaylistPickerModalComponent } from "../playlist-picker-modal/playlist-picker-modal.component";
 //import { Track } from '../../models/track.model';
 import { Track } from "../../interfaces/app.interfaces";
 import { IconPlayComponent } from "../icons/icon-play.component";
 import { IconPauseComponent } from "../icons/icon-pause.component";
 import { IconHeartComponent } from "../icons/icon-heart.component";
 import { IconMoreVerticalComponent } from "../icons/icons.components";
-
+import {
+  ActionSheetController,
+  ModalController,
+  ToastController,
+} from "@ionic/angular";
 @Component({
   selector: "app-track-item",
   standalone: true,
-  imports: [CommonModule, IonicModule, IconPlayComponent, IconHeartComponent],
+  imports: [CommonModule, IonicModule, IconPlayComponent],
 
   templateUrl: "./track.item.html",
   styles: [
@@ -37,7 +42,32 @@ import { IconMoreVerticalComponent } from "../icons/icons.components";
           background: var(--spotify-gray-light);
         }
       }
+      .playlist-menu-btn {
+        background: transparent;
+        border: none;
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        padding: 8px;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 10px;
 
+        &:hover {
+          color: white;
+          transform: scale(1.1);
+        }
+
+        &:active {
+          transform: scale(0.95);
+        }
+
+        svg {
+          display: block;
+        }
+      }
       .left {
         display: flex;
         align-items: center;
@@ -158,7 +188,8 @@ import { IconMoreVerticalComponent } from "../icons/icons.components";
       .right {
         display: flex;
         align-items: center;
-        gap: 12px;
+        //gap: 12px;
+        padding-left: 10px;
       }
 
       .heart-btn {
@@ -206,7 +237,10 @@ export class TrackItemComponent {
   constructor(
     public musicService: MusicService,
     private playlistService: PlaylistService,
-    private trackService: TrackService
+    private trackService: TrackService,
+    private actionSheetController: ActionSheetController,
+    private modalController: ModalController,
+    private toastController: ToastController
   ) {}
 
   playTrack(): void {
@@ -223,7 +257,125 @@ export class TrackItemComponent {
       this.musicService.playTrack(this.track);
     }
   }
+  async presentActionSheet(track: Track, event: Event) {
+    event.stopPropagation();
 
+    const actionSheet = await this.actionSheetController.create({
+      header: track.title,
+
+      buttons: [
+        {
+          text: "Add to Favorite",
+          icon: "heart",
+          handler: () => {
+            track.isInFavorie = !track.isInFavorie;
+            this.showToast(
+              `${track.isInFavorie ? "Added to" : "Removed from"} Favorites`
+            );
+          },
+        },
+        {
+          text: "Add to Playlist",
+          icon: "list",
+          handler: () => {
+            this.openPlaylistPicker(track);
+          },
+        },
+        {
+          text: "Share",
+          icon: "share-social",
+          handler: () => {
+            this.presentShareMenu(track);
+          },
+        },
+        {
+          text: "Cancel",
+          icon: "close",
+          role: "cancel",
+          data: {
+            action: "cancel",
+          },
+        },
+      ],
+    });
+
+    await actionSheet.present();
+  }
+  ///////////////////////////////////////////
+
+  async openPlaylistPicker(track: Track) {
+    const modal = await this.modalController.create({
+      component: PlaylistPickerModalComponent,
+      cssClass: "playlist-picker-modal",
+    });
+
+    await modal.present();
+
+    const { data } = await modal.onDidDismiss();
+    if (data?.playlistId) {
+      //this.playlistService.addTrackToPlaylist(data.playlistId, track);
+      const toast = await this.toastController.create({
+        message: "Track added to playlist",
+        duration: 2000,
+        position: "bottom",
+        color: "dark",
+      });
+      await toast.present();
+    }
+  }
+
+  async presentShareMenu(track: Track) {
+    const actionSheet = await this.actionSheetController.create({
+      header: "Share this track",
+      buttons: [
+        {
+          text: "Share via WhatsApp",
+          icon: "logo-whatsapp",
+          handler: () => {
+            const message = `Check this song: ${track.title} - ${track.url}`;
+            const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
+              message
+            )}`;
+            window.open(whatsappUrl, "_blank");
+          },
+        },
+        {
+          text: "Copy Link",
+          icon: "copy",
+          handler: () => {
+            navigator.clipboard.writeText(track.url).then(() => {
+              this.showToast("Link copied!");
+            });
+          },
+        },
+        {
+          text: "Cancel",
+          role: "cancel",
+        },
+      ],
+    });
+
+    await actionSheet.present();
+  }
+
+  async showToast(message: string) {
+    const toast = await this.toastController.create({
+      message: message,
+      duration: 2000,
+      position: "bottom",
+      color: "dark",
+      buttons: [
+        {
+          text: "Close",
+          role: "cancel",
+        },
+      ],
+    });
+
+    await toast.present();
+  }
+
+  ////////////////////////////////////////////////
   toggleFavorite(event: Event): void {
     event.stopPropagation();
     this.musicService.toggleFavorite("");

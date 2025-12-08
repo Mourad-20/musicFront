@@ -35,8 +35,18 @@
   </div>
 
   <div class="right">
-    <button class="heart-btn" (click)="toggleFavorite($event)">
+    <!--<button class="heart-btn" (click)="toggleFavorite($event)">
       <app-icon-heart [size]="18" [filled]="isFavorite()"></app-icon-heart>
+    </button>-->
+    <button
+      class="playlist-menu-btn"
+      (click)="presentActionSheet(track, $event)"
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <circle cx="12" cy="5" r="2" />
+        <circle cx="12" cy="12" r="2" />
+        <circle cx="12" cy="19" r="2" />
+      </svg>
     </button>
     <span class="duration">{{ formatDuration(track.info) }}</span>
   </div>
