@@ -115,7 +115,7 @@ export class LoginPage {
         });
         //this.trackService.Historieplaylist = response.morceauVMs || [];
 
-        this.playlistService.playlists = response.playlistVMs || [];
+        this.playlistService.setPlaylists(response.playlistVMs || []);
         this.playlistService.queuelistVMs = response.queuelistVMs || [];
         this.playlistService.idFavorie = response.idFavorie || 0;
 

@@ -27,7 +27,7 @@
       </span>
       <div class="scrollable-horizontal">
         <app-playlist-card
-          *ngFor="let playlist of playlists"
+          *ngFor="let playlist of playlists()"
           [playlist]="playlist"
         >
         </app-playlist-card>

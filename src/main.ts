@@ -7,7 +7,6 @@ import { IonicStorageModule } from "@ionic/storage-angular";
 import { AppComponent } from "./app/app.component";
 import { routes } from "./app/app.routes";
 import { authInterceptorFn } from "./app/interceptors/auth.interceptor.fn";
-
 import { Component, CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
 import {
   provideIonicAngular,
@@ -17,6 +16,7 @@ import {
 
 bootstrapApplication(AppComponent, {
   providers: [
+    provideIonicAngular(),
     provideRouter(routes),
     provideHttpClient(withInterceptors([authInterceptorFn])),
     importProvidersFrom(IonicModule.forRoot({}), IonicStorageModule.forRoot()),

@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, Signal } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { IonicModule } from "@ionic/angular";
 import { MusicService } from "../../services/music.service";
@@ -26,7 +26,7 @@ import { PlaylistService } from "../../services/playlist.service";
   styleUrls: ["./library.page.scss"],
 })
 export class LibraryPage implements OnInit {
-  playlists: playlistObj[] = [];
+  playlists!: Signal<playlistObj[]>;
   historiqueTraks: Track[] = [];
   selectedFilter = "history";
   pageHNumber: number = 1;
@@ -39,7 +39,7 @@ export class LibraryPage implements OnInit {
 
   ngOnInit() {
     //this.historiqueTraks = this.musicService.historiqueTraks$?.tracklist;
-    this.playlists = this.playlistService.playlists;
+    this.playlists = this.playlistService.visiblePlaylists(false);
   }
 
   selectFilter(filter: string): void {

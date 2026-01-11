@@ -1,18 +1,19 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, Input, Signal } from "@angular/core";
 import { CommonModule } from "@angular/common";
-import { ModalController, ToastController } from "@ionic/angular";
+import { IonicModule, ModalController, ToastController } from "@ionic/angular";
 import { Track, playlistObj, TrackInfo } from "../../interfaces/app.interfaces";
 import { PlaylistService } from "../../services/playlist.service";
+
 @Component({
   selector: "app-playlist-picker-modal",
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, IonicModule],
   templateUrl: "./playlist-picker-modal.component.html",
   styleUrls: ["./playlist-picker-modal.component.scss"],
 })
 export class PlaylistPickerModalComponent implements OnInit {
-  playlists: playlistObj[] = [];
-  track: Track | null = null;
+  playlists!: Signal<playlistObj[]>;
+  @Input() track: Track | any;
 
   constructor(
     private modalController: ModalController,
@@ -21,12 +22,18 @@ export class PlaylistPickerModalComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.playlists = this.playlistService.playlists;
+    this.playlists = this.playlistService.visiblePlaylists(true);
   }
-
+  addtoPlaylist(idpalylist: number) {
+    debugger;
+    this.playlistService
+      ._addMorceauPlaylist(idpalylist, this.track)
+      .subscribe((res: any) => {});
+  }
   async selectPlaylist(playlist: playlistObj) {
+    debugger;
     if (!this.track) return;
-
+    this.addtoPlaylist(playlist.id);
     const toast = await this.toastController.create({
       message: `Added to "${playlist.name}"`,
       duration: 2000,

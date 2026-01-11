@@ -26,6 +26,9 @@ export class MusicService {
   isPlaying = signal<boolean>(false);
   currentTime = signal<number>(0);
   favorites = signal<Set<string>>(new Set());
+  nearEndTriggered = false;
+  private readonly URL_TTL = 55 * 60 * 1000;
+  private urlCache = new Map<string, { url: string; expiresAt: number }>();
   private audio: HTMLAudioElement;
   private playerState = new BehaviorSubject<PlayerState>({
     currentTrack: null,
@@ -48,9 +51,26 @@ export class MusicService {
     this.audio = new Audio();
     this.setupAudioListeners();
   }
+  private preloadNextTrack(track: Track): void {
+    this.geturl(track.url).then((url) => {
+      if (!url) return;
+    });
+  }
   private setupAudioListeners() {
     this.audio.addEventListener("timeupdate", () => {
       this.updateState({ currentTime: this.audio.currentTime });
+      if (
+        this.audio.duration &&
+        !this.nearEndTriggered &&
+        this.audio.duration - this.audio.currentTime <= 22
+      ) {
+        this.nearEndTriggered = true;
+        const { playlist, playlistSugg } = this.playerState.value;
+        var next = this.getnext(
+          playlist !== null && playlist.length > 0 ? playlist : playlistSugg
+        );
+        var _ = this.preloadNextTrack(next);
+      }
     });
 
     this.audio.addEventListener("durationchange", () => {
@@ -107,7 +127,6 @@ export class MusicService {
     });
   }
   listHistorySync(limit?: number): Track[] {
-    debugger;
     const list = this.historiqueTraks.getValue().tracklist;
     return limit ? list.slice(0, limit) : list;
   }
@@ -124,7 +143,7 @@ export class MusicService {
     //index=index !== -1 ? index : 0;
     const lastIndex = list.length - 1;
     return index !== lastIndex
-      ? currentTrack?.url || "" != list[index + 1].url
+      ? (currentTrack?.url || "") != list[index + 1].url
         ? list[index + 1]
         : list[index + 1 !== lastIndex ? index + 2 : index + 1]
       : list[0];
@@ -151,20 +170,21 @@ export class MusicService {
     return "00:00";
   }
   async loadTrack(track: Track) {
+    this.nearEndTriggered = false;
     var sugg = await this.getSugg(track);
     this.updateState({
       playlistSugg: sugg,
     });
 
-    const videoId = this.extractVideoId(track.url);
-    const apiUrl = `${environment.serverBase}/GetMorceau?input=${videoId}&fromsource=false`;
+    //const videoId = this.extractVideoId(track.url);
+    //const apiUrl = `${environment.serverBase}/GetMorceau?input=${videoId}&fromsource=false`;
 
     try {
-      const response: string =
+      /*const response: string =
         (await this.http.get(apiUrl, { responseType: "text" }).toPromise()) ??
         "";
-      const data = JSON.parse(response);
-      this.audio.src = data.Url || "";
+      const data = JSON.parse(response);*/
+      this.audio.src = await this.geturl(track.url);
       this.updateState({ isLoading: false });
       this.play();
       this.addToHistory(track);
@@ -173,12 +193,11 @@ export class MusicService {
       this.updateState({ isLoading: false });
     }
   }
-  private extractVideoId(url: string): string {
+  public extractVideoId(url: string): string {
     const match = url.match(/[?&]v=([^&]+)/);
     return match ? match[1] : "";
   }
   play() {
-    debugger;
     if (this.audio.src) {
       this.audio.play().catch((err) => console.error("Play error:", err));
     }
@@ -230,6 +249,7 @@ export class MusicService {
     }*/
     return undefined;
   }
+
   async getPlaylistById(id: number): Promise<Track[]> {
     const res: any = await this.getMorceauPyliste(id).toPromise();
     return res["morceauVMs"];
@@ -255,6 +275,51 @@ export class MusicService {
 
     this.loadTrack(track);
   }
+  async geturl(trackUrl: string, fromsource: boolean = false) {
+    const now = Date.now();
+    if (this.urlCache.has(trackUrl)) {
+      const cached = this.urlCache.get(trackUrl);
+
+      // ✅ cache صالح
+      if (cached && cached.expiresAt > now) {
+        return cached.url;
+      }
+    }
+    const videoId = this.extractVideoId(trackUrl);
+    const apiUrl = `${environment.serverBase}/GetMorceau?input=${videoId}&fromsource=${fromsource}`;
+    const response: string =
+      (await this.http.get(apiUrl, { responseType: "text" }).toPromise()) ?? "";
+    const data = JSON.parse(response);
+    const url = data.Url || "";
+    if (data.Url) {
+      this.urlCache.set(trackUrl, {
+        url,
+        expiresAt: now + this.URL_TTL,
+      });
+
+      // cleanup
+      this.cleanupCache();
+      /////////
+      // this.urlCache.set(trackUrl, data.Url); // ✅ cache
+    }
+    return data.Url || "";
+  }
+  private cleanupCache(): void {
+    const now = Date.now();
+
+    for (const [key, value] of this.urlCache) {
+      if (value.expiresAt <= now) {
+        this.urlCache.delete(key);
+      }
+    }
+    // limit size
+    if (this.urlCache.size > 20) {
+      const firstKey = this.urlCache.keys().next().value;
+      if (firstKey !== undefined) {
+        this.urlCache.delete(firstKey);
+      }
+    }
+  }
   async getSugg(track: Track): Promise<Track[]> {
     /*this.afterPlay(track).subscribe((res: any) => {
       this.loadingsug = false;
@@ -264,6 +329,17 @@ export class MusicService {
     });*/
     const res: any = await firstValueFrom(this.afterPlay(track));
     return res["morceauDMs"];
+  }
+  GetMorceausug(text: string, key: string) {
+    let data = {};
+    return this.http.get(
+      environment.serverBase +
+        "/GetMorceausug?input=" +
+        text +
+        "&nextKey=" +
+        key,
+      data
+    );
   }
   async GetsugPlay(text: string) {
     let data = {};
@@ -338,6 +414,7 @@ export class MusicService {
   gethistory(pageNumber: number, pageSize: number) {
     return this.SearchMorceaux("", 0, pageNumber, pageSize);
   }
+
   SearchMorceaux(
     input: string,
     idplylist: number,

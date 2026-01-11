@@ -5,45 +5,44 @@
       <span>Your Library</span>
     </ion-title>
   </ion-toolbar>
+  <div class="filter-chips">
+    <div
+      class="chip"
+      [class.active]="selectedFilter === 'history'"
+      (click)="selectFilter('history')"
+    >
+      All
+    </div>
+    <div
+      class="chip"
+      [class.active]="selectedFilter === 'playlists'"
+      (click)="selectFilter('playlists')"
+    >
+      Playlists
+    </div>
+    <div
+      class="chip"
+      [class.active]="selectedFilter === 'artists'"
+      (click)="selectFilter('artists')"
+    >
+      Artists
+    </div>
+    <div
+      class="chip"
+      [class.active]="selectedFilter === 'albums'"
+      (click)="selectFilter('albums')"
+    >
+      Albums
+    </div>
+  </div>
 </ion-header>
 
 <ion-content [fullscreen]="true">
   <div class="library-content fade-in">
-    <div class="filter-chips">
-      <div
-        class="chip"
-        [class.active]="selectedFilter === 'history'"
-        (click)="selectFilter('history')"
-      >
-        All
-      </div>
-      <div
-        class="chip"
-        [class.active]="selectedFilter === 'playlists'"
-        (click)="selectFilter('playlists')"
-      >
-        Playlists
-      </div>
-      <div
-        class="chip"
-        [class.active]="selectedFilter === 'artists'"
-        (click)="selectFilter('artists')"
-      >
-        Artists
-      </div>
-      <div
-        class="chip"
-        [class.active]="selectedFilter === 'albums'"
-        (click)="selectFilter('albums')"
-      >
-        Albums
-      </div>
-    </div>
-
     <ng-container [ngSwitch]="selectedFilter">
       <div *ngSwitchCase="'playlists'" class="library-grid playlists-grid">
         <app-playlist-card
-          *ngFor="let playlist of playlists"
+          *ngFor="let playlist of playlists()"
           [playlist]="playlist"
         >
         </app-playlist-card>
@@ -56,6 +55,14 @@
             [track]="track"
           >
           </app-track-item>
+          <ion-infinite-scroll
+            *ngIf="historiqueTraks.tracklist.length > 6"
+            (ionInfinite)="nextPage($event)"
+          >
+            <ion-infinite-scroll-content class="infinite-scroll-white">
+              <p class="custom-loading-text">Loading more data...</p>
+            </ion-infinite-scroll-content>
+          </ion-infinite-scroll>
         </div>
       </div>
 
@@ -66,17 +73,4 @@
 
     <div class="spacer"></div>
   </div>
-  <ng-container
-    *ngIf="musicService.historiqueTraks$ | async as historiqueTraks"
-  >
-    <ion-infinite-scroll
-      *ngIf="historiqueTraks.tracklist.length > 6"
-      (ionInfinite)="nextPage($event)"
-    >
-      <ion-infinite-scroll-content class="infinite-scroll-white">
-        <ion-spinner name="bubbles" class="my-spinner"></ion-spinner>
-        <p class="custom-loading-text">Loading more data...</p>
-      </ion-infinite-scroll-content>
-    </ion-infinite-scroll>
-  </ng-container>
 </ion-content>

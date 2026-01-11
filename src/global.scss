@@ -155,3 +155,50 @@ ion-tab-button {
 .spin {
   animation: spin 1s linear infinite;
 }
+/* =========================================
+   LIGHT CUSTOM ACTION SHEET
+========================================= */
+
+ion-action-sheet.custom-light-action-sheet {
+  --background: #ffffff;
+  --button-color: #000000;
+}
+
+/* Container */
+ion-action-sheet.custom-light-action-sheet::part(container) {
+  background: #ffffff;
+  border-radius: 16px 16px 0 0;
+}
+
+/* Title */
+ion-action-sheet.custom-light-action-sheet::part(title) {
+  color: #888888;
+  font-weight: 600;
+}
+
+/* Sub-title */
+ion-action-sheet.custom-light-action-sheet::part(sub-title) {
+  color: #aaaaaa;
+}
+
+/* Buttons */
+ion-action-sheet.custom-light-action-sheet::part(button) {
+  color: #000000;
+  font-size: 16px;
+  padding: 14px 20px;
+}
+
+/* Icons */
+ion-action-sheet.custom-light-action-sheet ion-icon {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #000000;
+  font-size: 20px;
+}
+
+/* Cancel button */
+ion-action-sheet.custom-light-action-sheet::part(cancel) {
+  color: #666666;
+  font-weight: 500;
+}

@@ -10,17 +10,21 @@
 .library-content {
   height: 100%;
 }
+.chips-toolbar {
+  --background: var(--ion-background-color, #fff);
+  padding: 8px 0;
+}
+
 .filter-chips {
   display: flex;
   gap: 8px;
-  margin-bottom: 14px;
-  margin-top: 5px;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-
+  background-color: var(--ion-background-color, #fff);
   &::-webkit-scrollbar {
     display: none;
   }
+  padding: 10px 0;
 }
 
 .chip {
@@ -47,7 +51,8 @@
 .library-grid {
   gap: 16px;
   overflow-y: auto;
-  max-height: calc(100vh - 220px);
+  //max-height: calc(100vh - 220px);
+  padding-bottom: 120px;
 }
 
 /* Playlists → 2 columns */
@@ -69,5 +74,5 @@
   grid-template-columns: 1fr !important;
 }
 .spacer {
-  height: 80px;
+  //height: 80px;
 }

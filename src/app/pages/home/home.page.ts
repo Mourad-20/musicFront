@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, Signal } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { IonicModule } from "@ionic/angular";
 import { MusicService } from "../../services/music.service";
@@ -37,7 +37,7 @@ export class HomePage implements OnInit {
   recommendedTracks: Track[] = [];
 
   recentTracks: Track[] = [];
-  playlists: playlistObj[] = [];
+  playlists!: Signal<playlistObj[]>;
   queueLists: playlistObj[] = [];
   constructor(
     public musicService: MusicService,
@@ -74,7 +74,7 @@ export class HomePage implements OnInit {
   loadData() {
     this.recentTracks = this.musicService.listHistorySync(6);
     //this.playlists = this.playlistService.playlists;
-    this.playlists = Array(5).fill(this.playlistService.playlists).flat();
+    this.playlists = this.playlistService.visiblePlaylists(false);
     this.queueLists = this.playlistService.queuelistVMs;
   }
 }

@@ -14,7 +14,7 @@
     <div class="playlist-list">
       <div
         class="playlist-item"
-        *ngFor="let playlist of playlists"
+        *ngFor="let playlist of playlists()"
         (click)="selectPlaylist(playlist)"
       >
         <div class="playlist-icon">

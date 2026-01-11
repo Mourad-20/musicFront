@@ -22,204 +22,7 @@ import {
   imports: [CommonModule, IonicModule, IconPlayComponent],
 
   templateUrl: "./track.item.html",
-  styles: [
-    `
-      .track-item {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 12px 16px;
-        cursor: pointer;
-        transition: background 0.2s ease;
-        border-radius: 4px;
-
-        &:hover,
-        &:active {
-          background: var(--spotify-gray-light);
-        }
-
-        &.active {
-          background: var(--spotify-gray-light);
-        }
-      }
-      .playlist-menu-btn {
-        background: transparent;
-        border: none;
-        color: rgba(255, 255, 255, 0.5);
-        cursor: pointer;
-        padding: 8px;
-        transition: all 0.2s ease;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-right: 10px;
-
-        &:hover {
-          color: white;
-          transform: scale(1.1);
-        }
-
-        &:active {
-          transform: scale(0.95);
-        }
-
-        svg {
-          display: block;
-        }
-      }
-      .left {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex: 1;
-        min-width: 0;
-      }
-      .loading-overlay {
-        position: absolute;
-        inset: 0;
-        background: rgba(0, 0, 0, 0.7);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .spinner {
-        width: 48px;
-        height: 48px;
-        border: 4px solid rgba(255, 255, 255, 0.2);
-        border-top-color: #1db954;
-        border-radius: 50%;
-        animation: spin 0.8s linear infinite;
-      }
-      .cover-wrapper {
-        position: relative;
-        width: 48px;
-        height: 48px;
-        border-radius: 4px;
-        overflow: hidden;
-        flex-shrink: 0;
-      }
-
-      .cover {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-
-      .play-overlay {
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(0, 0, 0, 0.6);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        opacity: 0;
-        transition: opacity 0.2s ease;
-        color: var(--spotify-text);
-
-        .track-item:hover & {
-          opacity: 1;
-        }
-      }
-
-      .playing-indicator {
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 2px;
-        background: rgba(0, 0, 0, 0.5);
-      }
-
-      .bar {
-        width: 3px;
-        height: 12px;
-        background: var(--spotify-green);
-        border-radius: 2px;
-        animation: bounce 1s ease-in-out infinite;
-
-        &:nth-child(2) {
-          animation-delay: 0.2s;
-        }
-
-        &:nth-child(3) {
-          animation-delay: 0.4s;
-        }
-      }
-
-      @keyframes bounce {
-        0%,
-        100% {
-          height: 8px;
-        }
-        50% {
-          height: 16px;
-        }
-      }
-
-      .info {
-        flex: 1;
-        min-width: 0;
-      }
-
-      .title {
-        font-size: 14px;
-        font-weight: 500;
-        color: var(--spotify-text);
-        margin-bottom: 2px;
-
-        &.active-text {
-          color: var(--spotify-green);
-        }
-      }
-
-      .artist {
-        font-size: 12px;
-        color: var(--spotify-text-secondary);
-      }
-
-      .right {
-        display: flex;
-        align-items: center;
-        //gap: 12px;
-        padding-left: 10px;
-      }
-
-      .heart-btn {
-        background: none;
-        border: none;
-        color: var(--spotify-text-secondary);
-        padding: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: all 0.2s ease;
-
-        &:active {
-          transform: scale(0.9);
-        }
-
-        &:has(app-icon-heart[filled="true"]) {
-          color: var(--spotify-green);
-        }
-      }
-
-      .duration {
-        font-size: 13px;
-        color: var(--spotify-text-secondary);
-        min-width: 40px;
-        text-align: right;
-      }
-    `,
-  ],
+  styleUrls: ["./track-item.componenet.scss"],
 })
 export class TrackItemComponent {
   @Input() track!: Track;
@@ -262,51 +65,52 @@ export class TrackItemComponent {
 
     const actionSheet = await this.actionSheetController.create({
       header: track.title,
-
+      cssClass: "custom-light-action-sheet",
       buttons: [
         {
           text: "Add to Favorite",
-          icon: "heart",
+          icon: "assets/ionicons/heart.svg",
           handler: () => {
+            this.playlistService.addtofavories(track);
             track.isInFavorie = !track.isInFavorie;
-            this.showToast(
-              `${track.isInFavorie ? "Added to" : "Removed from"} Favorites`
-            );
+            this.showToast(`Added to Favorites`);
           },
         },
         {
           text: "Add to Playlist",
-          icon: "list",
+          icon: "assets/ionicons/list.svg",
           handler: () => {
             this.openPlaylistPicker(track);
           },
         },
         {
           text: "Share",
-          icon: "share-social",
+          icon: "assets/ionicons/share-social.svg",
+
           handler: () => {
             this.presentShareMenu(track);
           },
         },
         {
           text: "Cancel",
-          icon: "close",
           role: "cancel",
-          data: {
-            action: "cancel",
-          },
+          icon: "assets/ionicons/close.svg",
         },
       ],
     });
 
     await actionSheet.present();
   }
+
   ///////////////////////////////////////////
 
   async openPlaylistPicker(track: Track) {
     const modal = await this.modalController.create({
       component: PlaylistPickerModalComponent,
       cssClass: "playlist-picker-modal",
+      componentProps: {
+        track: track,
+      },
     });
 
     await modal.present();

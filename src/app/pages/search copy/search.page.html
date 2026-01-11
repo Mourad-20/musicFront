@@ -1,0 +1,70 @@
+<ion-header>
+  <ion-toolbar>
+    <div class="search-header">
+      <div class="search-bar-wrapper">
+        <div class="search-icon">
+          <app-icon-search [size]="20"></app-icon-search>
+        </div>
+        <input
+          type="text"
+          class="search-input"
+          placeholder="What do you want to listen to?"
+          [(ngModel)]="searchQuery"
+          (ngModelChange)="onSearchChange()"
+        />
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="search-content fade-in">
+    <div *ngIf="!searchQuery()" class="browse-section">
+      <h2 class="section-title">Browse All</h2>
+      <div class="genre-grid">
+        <div
+          class="genre-card"
+          *ngFor="let genre of genres"
+          [style.background]="genre.color"
+        >
+          <span class="genre-name">{{ genre.name }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="searchQuery()" class="results-section">
+      <div *ngIf="filteredTracks().length > 0" class="section">
+        <h2 class="section-title">Tracks</h2>
+        <div class="track-list">
+          <app-track-item
+            *ngFor="let track of filteredTracks()"
+            [track]="track"
+          >
+          </app-track-item>
+        </div>
+      </div>
+
+      <div *ngIf="filteredPlaylists().length > 0" class="section">
+        <h2 class="section-title">Playlists</h2>
+        <div class="scrollable-horizontal">
+          <app-playlist-card
+            *ngFor="let playlist of filteredPlaylists()"
+            [playlist]="playlist"
+          >
+          </app-playlist-card>
+        </div>
+      </div>
+
+      <div
+        *ngIf="
+              filteredTracks().length === 0 && filteredPlaylists().length === 0
+            "
+        class="no-results"
+      >
+        <p>No results found for "{{ searchQuery() }}"</p>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+  </div>
+</ion-content>
